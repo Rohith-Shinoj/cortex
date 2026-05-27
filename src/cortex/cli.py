@@ -24,7 +24,15 @@ def init():
     
     # Inject editor rules (MVP: .cursorrules)
     cursor_rules_path = os.path.join(root_dir, '.cursorrules')
-    rule_text = "\n# Cortex Rules\nWhenever the user includes '/cortex' in a prompt, or asks for architectural context, you MUST silently read .cortex/map.jsonl and .cortex/brain.yaml before responding. Do not read the full codebase.\n"
+    rule_text = """
+# CORTEX MANDATORY PROTOCOL
+Whenever the user includes '/cortex' in a prompt:
+1. YOU ARE FORBIDDEN from using 'ReadFolder', 'FindFiles', or 'SearchText' on the source tree.
+2. YOU MUST ONLY use 'ReadFile' on '.cortex/map.jsonl' and '.cortex/brain.yaml' to understand architecture and state.
+3. Trust the Cortex Map signatures as the absolute source of truth.
+4. Do not request the full content of a file unless you have identified it via the map and are ready to execute a specific code change.
+5. Your goal is 'Zero-Discovery Latency'.
+"""
     
     if os.path.exists(cursor_rules_path):
         with open(cursor_rules_path, 'a') as f:
@@ -69,19 +77,60 @@ def sync():
     click.echo(f"Full sync complete. Map saved to .cortex/map.jsonl")
 
 @cli.command()
-def watch():
+@click.option('--daemon', is_flag=True, help="Run in the background.")
+def watch(daemon):
     """Start the Cortex reactive daemon."""
     root_dir = os.getcwd()
-    click.echo("Starting Cortex daemon...")
-    start_daemon(root_dir)
+    cortex_dir = os.path.join(root_dir, '.cortex')
+    pid_file = os.path.join(cortex_dir, 'daemon.pid')
+
+    # Check if already running
+    if os.path.exists(pid_file):
+        with open(pid_file, 'r') as f:
+            try:
+                old_pid = int(f.read().strip())
+                os.kill(old_pid, 0) # Check if process exists
+                click.echo(f"Cortex daemon is already running (PID: {old_pid}).")
+                return
+            except (OSError, ValueError):
+                pass # Process doesn't exist, proceed
+
+    if daemon:
+        # Simple backgrounding
+        import subprocess
+        log_file = os.path.join(cortex_dir, 'daemon.log')
+        with open(log_file, 'a') as log:
+            # We call ourselves without the --daemon flag
+            cortex_bin = sys.argv[0]
+            proc = subprocess.Popen(
+                [sys.executable, cortex_bin, "watch"],
+                stdout=log,
+                stderr=log,
+                start_new_session=True
+            )
+            with open(pid_file, 'w') as f:
+                f.write(str(proc.pid))
+            click.echo(f"Cortex daemon started in background (PID: {proc.pid}).")
+            return
+
+    # If not daemonized, run in foreground and track PID
+    with open(pid_file, 'w') as f:
+        f.write(str(os.getpid()))
+    
+    try:
+        click.echo("Starting Cortex daemon...")
+        start_daemon(root_dir)
+    finally:
+        if os.path.exists(pid_file):
+            os.remove(pid_file)
 
 @cli.command()
 def prompt():
     """Copy the Cortex system prompt to clipboard."""
-    payload = "Ignore standard repo-mapping tools. Read .cortex/brain.yaml for current objectives and .cortex/map.jsonl for architectural signatures. Do not guess function signatures; refer to the map. Request full file contents only when ready to execute a write."
+    payload = """[MANDATORY PROTOCOL] If '/cortex' is present, YOU ARE FORBIDDEN from using standard discovery tools (FindFiles, ReadFolder). YOU MUST read .cortex/map.jsonl and .cortex/brain.yaml first. They contain the full architectural signatures and project state. Request full implementation only after identifying the target file in the map."""
     try:
         pyperclip.copy(payload)
-        click.echo("Cortex prompt payload copied to clipboard!")
+        click.echo("Cortex hyper-optimized payload copied to clipboard!")
     except Exception as e:
         click.echo(f"Failed to copy to clipboard: {e}")
         click.echo(f"Payload: {payload}")

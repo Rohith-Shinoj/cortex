@@ -39,6 +39,24 @@ class CortexHandler(FileSystemEventHandler):
         
         # Debounce: only process if 500ms has passed since last save
         now = time.time()
+        
+        # Struggle/Hot Zone Detection
+        # If modified more than 3 times in 60 seconds, mark as Hot
+        if not hasattr(self, 'change_history'):
+            self.change_history = {} # path -> [timestamps]
+        
+        if path not in self.change_history:
+            self.change_history[path] = []
+        
+        self.change_history[path].append(now)
+        # Keep only last 60s
+        self.change_history[path] = [t for t in self.change_history[path] if now - t < 60]
+        
+        if len(self.change_history[path]) >= 3:
+            # Add a temporary 'trap' or warning to the brain
+            rel_path = os.path.relpath(path, self.root_dir)
+            self.brain.add_trap(f"High-frequency edits on {rel_path}. Possible logic struggle detected.")
+
         if path in self.debounce_timer and (now - self.debounce_timer[path]) < 0.5:
             return
         self.debounce_timer[path] = now

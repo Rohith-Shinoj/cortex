@@ -44,16 +44,24 @@ class CortexBrain:
 
     def refresh_from_git(self):
         """
-        Infers the current objective from the git branch name.
+        Infers intent and history from Git.
         """
         try:
             import subprocess
+            # 1. Infer Objective from Branch
             branch = subprocess.check_output(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], stderr=subprocess.DEVNULL).decode('utf8').strip()
-            if branch and branch != 'master' and branch != 'main' and branch != 'HEAD':
-                # feature/stripe-webhooks -> stripe-webhooks
+            if branch and branch not in ('master', 'main', 'HEAD'):
                 objective = branch.split('/')[-1].replace('-', ' ').replace('_', ' ')
                 self.data["objective"] = f"Working on {objective}"
-                self.save()
+            
+            # 2. Track History from last 5 commits
+            commits = subprocess.check_output(['git', 'log', '-5', '--pretty=format:%s'], stderr=subprocess.DEVNULL).decode('utf8').split('\n')
+            self.data["recent_history"] = []
+            for msg in commits:
+                status = "Completed" if any(x in msg.lower() for x in ['fix', 'feat', 'done', 'complete']) else "Attempt"
+                self.data["recent_history"].append({"msg": msg, "status": status})
+                
+            self.save()
         except Exception:
             pass
 
