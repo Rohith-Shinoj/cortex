@@ -2,3 +2,13 @@ objective: No active objective
 rules: []
 traps: []
 active_surface: []
+recent_history:
+- msg: 'fix: prepend protocol rules and add protocol guard to map.jsonl to prevent
+    agent leakage'
+  status: Completed
+- msg: venv fix
+  status: Completed
+- msg: minor fixes
+  status: Completed
+- msg: initial commit
+  status: Attempt
