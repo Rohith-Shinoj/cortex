@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cortex Universal Installer - The "Caveman" Bootstrap
+# Cortex Universal Installer - The "Caveman" Bootstrap (Strict No-Venv Edition)
 # Usage: curl -fsSL https://raw.githubusercontent.com/Rohith-Shinoj/cortex/main/install.sh | bash
 
 set -e
@@ -13,21 +13,13 @@ if ! command -v python3 &> /dev/null; then
 fi
 
 INSTALL_DIR="$HOME/.cortex-app"
-mkdir -p "$INSTALL_DIR"
+mkdir -p "$INSTALL_DIR/lib"
+mkdir -p "$INSTALL_DIR/src"
 
-# 2. Virtual Environment Setup (Fast & Isolated)
-echo "📦 Setting up isolated environment..."
-if command -v uv &> /dev/null; then
-    echo "Using 'uv' for lightning-fast installation..."
-    uv venv "$INSTALL_DIR/venv" --quiet
-    source "$INSTALL_DIR/venv/bin/activate"
-    uv pip install tree-sitter tree-sitter-python pathspec watchdog PyYAML click pyperclip --quiet
-else
-    echo "Using 'venv'..."
-    python3 -m venv "$INSTALL_DIR/venv"
-    source "$INSTALL_DIR/venv/bin/activate"
-    pip install tree-sitter tree-sitter-python pathspec watchdog PyYAML click pyperclip --quiet
-fi
+# 2. Local Dependency Installation (Venv-Free)
+echo "📦 Installing core dependencies locally..."
+# Installing to a specific target folder to keep your system clean without a venv
+pip3 install --target "$INSTALL_DIR/lib" tree-sitter tree-sitter-python pathspec watchdog PyYAML click pyperclip --quiet
 
 # 3. Setup Cortex Source
 echo "📂 Cloning Cortex source..."
@@ -36,13 +28,12 @@ git clone https://github.com/Rohith-Shinoj/cortex.git "$CORTEX_TMP" --quiet
 cp -r "$CORTEX_TMP/src/cortex" "$INSTALL_DIR/src/"
 rm -rf "$CORTEX_TMP"
 
-# 4. Create Global Wrapper
+# 4. Create Global Wrapper (Direct Pathing)
 echo "🔨 Creating global binary..."
 mkdir -p "$HOME/.local/bin"
 cat <<EOF > "$HOME/.local/bin/cortex"
 #!/usr/bin/env bash
-source "$INSTALL_DIR/venv/bin/activate"
-export PYTHONPATH="$INSTALL_DIR/src:\$PYTHONPATH"
+export PYTHONPATH="$INSTALL_DIR/lib:$INSTALL_DIR/src:\$PYTHONPATH"
 python3 -m cortex.cli "\$@"
 EOF
 chmod +x "$HOME/.local/bin/cortex"
@@ -56,7 +47,8 @@ fi
 
 # 6. Repository Initialization
 echo "✨ Initializing Cortex in current directory..."
-# Use the newly created binary
+# Use the newly created binary with the correct PYTHONPATH
+export PYTHONPATH="$INSTALL_DIR/lib:$INSTALL_DIR/src:$PYTHONPATH"
 "$HOME/.local/bin/cortex" init
 "$HOME/.local/bin/cortex" sync
 
