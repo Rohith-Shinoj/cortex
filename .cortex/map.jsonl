@@ -1,0 +1,7 @@
+{"f": "src/cortex/__init__.py"}
+{"f": "src/cortex/brain.py", "c": {"CortexBrain": {"m": ["__init__(self, root_dir: str)", "load(self)", "save(self)", "update_active_surface(self, file_path: str)", "_format_time(self, timestamp: float) -> str", "set_objective(self, objective: str)", "add_rule(self, rule: str)", "add_trap(self, trap: str)"]}}}
+{"f": "src/cortex/cli.py"}
+{"f": "src/cortex/daemon.py", "c": {"CortexHandler": {"m": ["__init__(self, mapper: CortexMapper, brain: CortexBrain, root_dir: str)", "on_modified(self, event)", "on_created(self, event)", "on_deleted(self, event)", "on_moved(self, event)", "_handle_change(self, path)", "_handle_deletion(self, path)", "_should_ignore(self, path)"]}}, "fn": ["start_daemon(root_dir: str)"]}
+{"f": "src/cortex/mapper.py", "c": {"CortexMapper": {"m": ["__init__(self, root_dir: str)", "full_sync(self)", "update_file(self, file_path: str)", "remove_file(self, file_path: str)", "save_map(self)"]}}}
+{"f": "src/cortex/parser.py", "c": {"CortexParser": {"m": ["__init__(self)", "parse_file(self, file_path: str, content: str) -> Dict[str, Any]", "_get_docstring(self, node: tree_sitter.Node) -> Optional[str]", "_handle_class(self, node: tree_sitter.Node) -> Dict[str, Any]", "_get_function_signature(self, node: tree_sitter.Node) -> str"]}}}
+{"f": "src/cortex/utils.py", "fn": ["get_ignored_spec(root_dir)", "is_ignored(path, spec, root_dir)", "walk_repo(root_dir)"]}

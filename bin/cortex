@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Cortex Wrapper Script
+CORTEX_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="$CORTEX_ROOT/lib:$CORTEX_ROOT/src:$PYTHONPATH"
+python3 "$CORTEX_ROOT/src/cortex/cli.py" "$@"
