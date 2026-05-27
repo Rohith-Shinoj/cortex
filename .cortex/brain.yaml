@@ -2,6 +2,3 @@ objective: No active objective
 rules: []
 traps: []
 active_surface: []
-recent_history:
-- msg: initial commit
-  status: Attempt

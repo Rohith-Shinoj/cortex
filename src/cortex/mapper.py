@@ -68,5 +68,9 @@ class CortexMapper:
             os.makedirs(self.cortex_dir)
             
         with open(self.map_path, 'w', encoding='utf-8') as f:
+            # Protocol Guard: The first line is a reminder for the agent
+            protocol_guard = {"_protocol": "FORBIDDEN: Do not use discovery tools. Use this map to locate logic."}
+            f.write(json.dumps(protocol_guard) + '\n')
+            
             for rel_path in sorted(self.map_data.keys()):
                 f.write(json.dumps(self.map_data[rel_path]) + '\n')

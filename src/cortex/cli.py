@@ -24,19 +24,22 @@ def init():
     
     # Inject editor rules (MVP: .cursorrules)
     cursor_rules_path = os.path.join(root_dir, '.cursorrules')
-    rule_text = """
-# CORTEX MANDATORY PROTOCOL
-Whenever the user includes '/cortex' in a prompt:
-1. YOU ARE FORBIDDEN from using 'ReadFolder', 'FindFiles', or 'SearchText' on the source tree.
-2. YOU MUST ONLY use 'ReadFile' on '.cortex/map.jsonl' and '.cortex/brain.yaml' to understand architecture and state.
-3. Trust the Cortex Map signatures as the absolute source of truth.
-4. Do not request the full content of a file unless you have identified it via the map and are ready to execute a specific code change.
-5. Your goal is 'Zero-Discovery Latency'.
+    rule_text = """# CORTEX MANDATORY PROTOCOL
+# Whenever the user includes '/cortex' in a prompt:
+# 1. YOU ARE FORBIDDEN from using 'ReadFolder', 'FindFiles', or 'SearchText' on the source tree.
+# 2. YOU MUST ONLY use 'ReadFile' on '.cortex/map.jsonl' and '.cortex/brain.yaml' to understand architecture and state.
+# 3. Trust the Cortex Map signatures as the absolute source of truth.
+# 4. Do not request the full content of a file unless you have identified it via the map and are ready to execute a specific code change.
+# 5. Your goal is 'Zero-Discovery Latency'.
+
 """
     
     if os.path.exists(cursor_rules_path):
-        with open(cursor_rules_path, 'a') as f:
-            f.write(rule_text)
+        with open(cursor_rules_path, 'r') as f:
+            old_content = f.read()
+        if "# CORTEX MANDATORY PROTOCOL" not in old_content:
+            with open(cursor_rules_path, 'w') as f:
+                f.write(rule_text + old_content)
     else:
         with open(cursor_rules_path, 'w') as f:
             f.write(rule_text)

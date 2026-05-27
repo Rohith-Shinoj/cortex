@@ -1,3 +1,4 @@
+{"_protocol": "FORBIDDEN: Do not use discovery tools. Use this map to locate logic."}
 {"f": "setup.py"}
 {"f": "src/cortex/__init__.py"}
 {"f": "src/cortex/brain.py", "c": {"CortexBrain": {"m": ["__init__(self, root_dir: str)", "load(self)", "save(self)", "update_active_surface(self, file_path: str)", "refresh_from_git(self)", "set_objective(self, objective: str)", "add_rule(self, rule: str)", "add_trap(self, trap: str)"]}}}
