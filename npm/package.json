@@ -1,0 +1,42 @@
+{
+  "name": "cortex-codeflow",
+  "version": "0.2.0",
+  "description": "AST-driven codeflow analysis engine: call graphs, symbol topology, and LLM context maps for Python codebases",
+  "keywords": [
+    "ast",
+    "codeflow",
+    "call-graph",
+    "tree-sitter",
+    "llm",
+    "code-intelligence",
+    "static-analysis",
+    "agentic-ai"
+  ],
+  "author": "Rohith Shinoj",
+  "license": "MIT",
+  "homepage": "https://github.com/Rohith-Shinoj/cortex",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rohith-Shinoj/cortex.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Rohith-Shinoj/cortex/issues"
+  },
+  "bin": {
+    "cortex-codeflow": "./bin/cli.js"
+  },
+  "main": "./index.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "bin/",
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/index.test.js",
+    "prepublishOnly": "node -e \"require('.')\" && echo 'Smoke test passed'"
+  }
+}

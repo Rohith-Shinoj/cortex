@@ -1,0 +1,108 @@
+{
+  "setup.py": {
+    "symbols": [],
+    "calls": [],
+    "called_by": []
+  },
+  "tests/test_parser.py": {
+    "symbols": [
+      "TestSignatureExtraction",
+      "TestImportExtraction",
+      "TestCallGraph",
+      "TestControlFlow"
+    ],
+    "calls": [
+      "src/cortex/parser.py"
+    ],
+    "called_by": []
+  },
+  "tests/conftest.py": {
+    "symbols": [],
+    "calls": [],
+    "called_by": []
+  },
+  "src/cortex/mapper.py": {
+    "symbols": [
+      "CortexMapper"
+    ],
+    "calls": [
+      "src/cortex/parser.py",
+      "src/cortex/utils.py"
+    ],
+    "called_by": [
+      "src/cortex/__init__.py",
+      "src/cortex/cli.py",
+      "src/cortex/daemon.py"
+    ]
+  },
+  "src/cortex/__init__.py": {
+    "symbols": [],
+    "calls": [
+      "src/cortex/brain.py",
+      "src/cortex/mapper.py",
+      "src/cortex/parser.py"
+    ],
+    "called_by": []
+  },
+  "src/cortex/parser.py": {
+    "symbols": [
+      "CortexParser",
+      "CallGraphBuilder"
+    ],
+    "calls": [],
+    "called_by": [
+      "src/cortex/__init__.py",
+      "src/cortex/mapper.py",
+      "tests/test_parser.py"
+    ]
+  },
+  "src/cortex/brain.py": {
+    "symbols": [
+      "CortexBrain"
+    ],
+    "calls": [],
+    "called_by": [
+      "src/cortex/__init__.py",
+      "src/cortex/cli.py",
+      "src/cortex/daemon.py"
+    ]
+  },
+  "src/cortex/cli.py": {
+    "symbols": [
+      "_expand_depth",
+      "_render_graph"
+    ],
+    "calls": [
+      "src/cortex/brain.py",
+      "src/cortex/daemon.py",
+      "src/cortex/mapper.py"
+    ],
+    "called_by": []
+  },
+  "src/cortex/utils.py": {
+    "symbols": [
+      "get_ignored_spec",
+      "is_ignored",
+      "walk_repo"
+    ],
+    "calls": [],
+    "called_by": [
+      "src/cortex/daemon.py",
+      "src/cortex/mapper.py"
+    ]
+  },
+  "src/cortex/daemon.py": {
+    "symbols": [
+      "CortexHandler",
+      "start_daemon"
+    ],
+    "calls": [
+      "src/cortex/brain.py",
+      "src/cortex/mapper.py",
+      "src/cortex/utils.py"
+    ],
+    "called_by": [
+      "src/cortex/cli.py"
+    ]
+  }
+}

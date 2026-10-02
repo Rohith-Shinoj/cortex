@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Cortex runtime
+.cortex/daemon.pid
+.cortex/daemon.log
+
+# Vendored local libs (installed via install.sh — not for git)
+lib/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# Editor
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# npm
+npm/node_modules/
