@@ -77,7 +77,7 @@ def init():
             os.chmod(hook_path, 0o755)
         click.echo("Git hooks installed.")
 
-    click.echo("✅ Cortex initialised successfully.")
+    click.echo("Cortex initialised successfully.")
 
 
 # ------------------------------------------------------------------
@@ -99,7 +99,7 @@ def sync():
     edge_count = sum(len(v["calls"]) for v in graph.values())
 
     click.echo(
-        f"✅ Sync complete — {len(mapper.map_data)} files parsed, "
+        f"Sync complete — {len(mapper.map_data)} files parsed, "
         f"{edge_count} call edges resolved."
     )
     click.echo(f"   Map  → .cortex/map.jsonl")
@@ -131,10 +131,10 @@ def trace(path: str, as_json: bool, target_file: str, depth: int):
     root_dir = os.path.abspath(path)
 
     if not os.path.isdir(root_dir):
-        click.echo(f"❌ Path is not a directory: {root_dir}", err=True)
+        click.echo(f"Error: Path is not a directory: {root_dir}", err=True)
         sys.exit(1)
 
-    click.echo(f"🔍 Building AST codeflow graph for: {root_dir}", err=True)
+    click.echo(f"Building AST codeflow graph for: {root_dir}", err=True)
 
     mapper = CortexMapper(root_dir)
     mapper.full_sync()
@@ -144,7 +144,7 @@ def trace(path: str, as_json: bool, target_file: str, depth: int):
     if target_file:
         rel = os.path.relpath(os.path.abspath(target_file), root_dir)
         if rel not in graph:
-            click.echo(f"❌ File not found in graph: {rel}", err=True)
+            click.echo(f"Error: File not found in graph: {rel}", err=True)
             sys.exit(1)
         graph = _expand_depth(graph, rel, depth)
 
@@ -185,7 +185,7 @@ def _render_graph(graph: dict, highlight: str = None):
         called_by = info.get("called_by", [])
         symbols = info.get("symbols", [])
 
-        marker = "●" if path == highlight else "○"
+        marker = "*" if path == highlight else "o"
         color = "bright_cyan" if path == highlight else "white"
 
         click.secho(f"\n{marker} {path}", fg=color, bold=True)
@@ -197,20 +197,20 @@ def _render_graph(graph: dict, highlight: str = None):
             click.secho(f"  exports : {sym_str}", fg="green")
 
         if calls:
-            click.secho(f"  calls   →", fg="yellow", nl=False)
+            click.secho(f"  calls   ->", fg="yellow", nl=False)
             for t in calls:
                 click.echo(f" {t}", nl=False)
             click.echo()
 
         if called_by:
-            click.secho(f"  called← :", fg="magenta", nl=False)
+            click.secho(f"  called<- :", fg="magenta", nl=False)
             for t in called_by:
                 click.echo(f" {t}", nl=False)
             click.echo()
 
     total_edges = sum(len(v.get("calls", [])) for v in graph.values())
     click.secho(
-        f"\n{'─'*60}\n"
+        f"\n{'-'*60}\n"
         f"  {len(graph)} files · {total_edges} call edges resolved\n",
         fg="bright_black",
     )
@@ -252,14 +252,14 @@ def watch(daemon: bool):
             )
         with open(pid_file, "w") as f:
             f.write(str(proc.pid))
-        click.echo(f"👻 Daemon started in background (PID {proc.pid}).")
+        click.echo(f"Daemon started in background (PID {proc.pid}).")
         return
 
     with open(pid_file, "w") as f:
         f.write(str(os.getpid()))
 
     try:
-        click.echo("👁  Starting Cortex daemon (Ctrl+C to stop)...")
+        click.echo("Starting Cortex daemon (Ctrl+C to stop)...")
         start_daemon(root_dir)
     finally:
         if os.path.exists(pid_file):
@@ -283,9 +283,9 @@ def prompt():
     try:
         import pyperclip
         pyperclip.copy(payload)
-        click.echo("📋 Cortex system prompt copied to clipboard.")
+        click.echo("Cortex system prompt copied to clipboard.")
     except Exception as e:
-        click.echo(f"⚠️  Clipboard unavailable: {e}")
+        click.echo(f"Warning: Clipboard unavailable: {e}")
         click.echo(f"\nPayload:\n{payload}")
 
 
